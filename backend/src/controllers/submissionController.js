@@ -4,6 +4,7 @@
 const prisma = require("../prismaClient");
 const { evaluateSubmission } = require("../services/evaluationService");
 const path = require("path");
+const fs = require("fs");
 
 // ── POST /api/submissions/submit — Upload & evaluate prediction CSV ─
 const submitPrediction = async (req, res) => {
@@ -39,51 +40,62 @@ const submitPrediction = async (req, res) => {
 
     const team = membership.team;
 
-    // ── Evaluate the submission ──────────────────────────────
-    const { score, totalRows, correctRows } = await evaluateSubmission(
-      competition.groundTruthPath,
-      req.file.path
-    );
+    try {
+      // ── Evaluate the submission ──────────────────────────────
+      const { score, totalRows, correctRows } = await evaluateSubmission(
+        competition.groundTruthPath,
+        req.file.path
+      );
 
-    // ── Record submission in DB ──────────────────────────────
-    const submission = await prisma.submission.create({
-      data: {
-        filePath: req.file.path,
-        score,
-        totalRows,
-        correctRows,
-        teamId: team.id,
-        userId,
-        competitionId,
-      },
-    });
+      // ── Record submission in DB ──────────────────────────────
+      const submission = await prisma.submission.create({
+        data: {
+          filePath: req.file.path,
+          score,
+          totalRows,
+          correctRows,
+          teamId: team.id,
+          userId,
+          competitionId,
+        },
+      });
 
-    // ── Update team's best score & submission count ──────────
-    // Update if this submission improves the team's score
-    const updateData = {
-      submissionCount: { increment: 1 },
-    };
+      // ── Update team's best score & submission count ──────────
+      // Update if this submission improves the team's score or if it's the first submission
+      const updateData = {
+        submissionCount: { increment: 1 },
+      };
 
-    if (score > team.score) {
-      updateData.score = score;
-      updateData.bestSubmissionAt = submission.createdAt;
+      if (score > team.score || team.bestSubmissionAt === null || team.submissionCount === 0) {
+        updateData.score = score;
+        updateData.bestSubmissionAt = submission.createdAt;
+      }
+
+      await prisma.team.update({
+        where: { id: team.id },
+        data: updateData,
+      });
+
+      res.status(201).json({
+        message: "Submission evaluated successfully.",
+        submission: {
+          id: submission.id,
+          score,
+          totalRows,
+          correctRows,
+          createdAt: submission.createdAt,
+        },
+      });
+    } finally {
+      // Prevent server storage memory leak
+      if (req.file && req.file.path) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (cleanupErr) {
+          console.error("Cleanup error:", cleanupErr);
+        }
+      }
     }
-
-    await prisma.team.update({
-      where: { id: team.id },
-      data: updateData,
-    });
-
-    res.status(201).json({
-      message: "Submission evaluated successfully.",
-      submission: {
-        id: submission.id,
-        score,
-        totalRows,
-        correctRows,
-        createdAt: submission.createdAt,
-      },
-    });
   } catch (err) {
     console.error("Submit prediction error:", err);
     // Send the specific CSV error message if available

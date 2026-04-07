@@ -63,7 +63,7 @@ export default function Navbar() {
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center shadow-lg shadow-brand-900/40 group-hover:shadow-brand-700/50 transition-shadow">
               <span className="text-white font-black text-sm">C</span>
             </div>
-            <span className="font-bold text-lg gradient-text">CompeteIQ</span>
+            <span className="font-bold text-lg gradient-text">kaggle</span>
           </Link>
 
           {/* Desktop Nav Links */}

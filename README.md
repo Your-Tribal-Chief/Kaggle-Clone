@@ -1,4 +1,4 @@
-# CompeteIQ — Kaggle Clone
+# kaggle — Kaggle Clone
 
 A full-stack ML competition platform built for university demonstration.
 

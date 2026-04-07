@@ -213,11 +213,15 @@ const inviteUser = async (req, res) => {
     }
 
     // Check if invitee already in a team for this competition
-    const existingTeam = await prisma.teamMember.findFirst({
+    const existingTeamMembership = await prisma.teamMember.findFirst({
       where: { userId: invitee.id, team: { competitionId: team.competitionId } },
+      include: { team: { include: { members: true } } },
     });
-    if (existingTeam) {
-      return res.status(409).json({ error: "User already has a team in this competition." });
+    if (existingTeamMembership) {
+      if (existingTeamMembership.team.members.length > 1) {
+        return res.status(409).json({ error: "User is already in a team with other members. They must leave their team first." });
+      }
+      // If length === 1, we allow the invite to merge the team later
     }
 
     const notification = await prisma.notification.create({

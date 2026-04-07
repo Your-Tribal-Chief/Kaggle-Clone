@@ -37,7 +37,7 @@ export default function LoginPage() {
               <span className="text-white font-black text-xl">C</span>
             </div>
             <h1 className="text-3xl font-bold text-white">Welcome back</h1>
-            <p className="text-slate-400 mt-2 text-sm">Sign in to your CompeteIQ account</p>
+            <p className="text-slate-400 mt-2 text-sm">Sign in to your kaggle account</p>
           </div>
 
           {/* Card */}

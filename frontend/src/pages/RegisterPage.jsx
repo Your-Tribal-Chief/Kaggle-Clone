@@ -39,7 +39,7 @@ export default function RegisterPage() {
             <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center mb-4 shadow-xl shadow-brand-900/40">
               <span className="text-white font-black text-xl">C</span>
             </div>
-            <h1 className="text-3xl font-bold text-white">Join CompeteIQ</h1>
+            <h1 className="text-3xl font-bold text-white">Join kaggle</h1>
             <p className="text-slate-400 mt-2 text-sm">Create your account to start competing</p>
           </div>
 

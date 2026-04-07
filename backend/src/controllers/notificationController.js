@@ -53,35 +53,69 @@ const respondToInvite = async (req, res) => {
     }
 
     if (response === "ACCEPTED") {
-      // Check if user already has a team in this competition
       const team = notification.team;
       const existingMembership = await prisma.teamMember.findFirst({
         where: { userId, team: { competitionId: team.competitionId } },
+        include: { team: { include: { members: true } } },
       });
 
-      if (existingMembership) {
-        // Still update notification status to rejected since they can't join
-        await prisma.notification.update({
-          where: { id },
-          data: { status: "REJECTED" },
+      // Transaction: add user to team + update/merge everything
+      try {
+        await prisma.$transaction(async (tx) => {
+          if (existingMembership) {
+            const oldTeam = existingMembership.team;
+            if (oldTeam.members.length > 1) {
+              throw new Error("ALREADY_IN_TEAM");
+            }
+
+            // Migrate previous submissions to the new team
+            await tx.submission.updateMany({
+              where: { teamId: oldTeam.id },
+              data: { teamId: notification.teamId },
+            });
+
+            // Delete any pending notifications linked to the old team
+            await tx.notification.deleteMany({
+              where: { teamId: oldTeam.id },
+            });
+
+            // Delete old team membership
+            await tx.teamMember.delete({
+              where: { id: existingMembership.id },
+            });
+
+            // Delete the old 1-person team
+            await tx.team.delete({
+              where: { id: oldTeam.id },
+            });
+          }
+
+          // Add user to the new team
+          await tx.teamMember.create({
+            data: { teamId: notification.teamId, userId },
+          });
+
+          // Update notification
+          await tx.notification.update({
+            where: { id },
+            data: { status: "ACCEPTED" },
+          });
         });
-        return res.status(409).json({
-          error: "You already have a team in this competition. Cannot accept invite.",
-        });
+        
+        return res.json({ message: "Invite accepted. You have joined the team." });
+      } catch (error) {
+        if (error.message === "ALREADY_IN_TEAM") {
+          // Still update notification status to rejected since they can't join
+          await prisma.notification.update({
+             where: { id },
+             data: { status: "REJECTED" },
+          });
+          return res.status(409).json({
+            error: "You are already in a team with multiple members. You must leave it first.",
+          });
+        }
+        throw error;
       }
-
-      // Transaction: add user to team + update notification
-      await prisma.$transaction(async (tx) => {
-        await tx.teamMember.create({
-          data: { teamId: notification.teamId, userId },
-        });
-        await tx.notification.update({
-          where: { id },
-          data: { status: "ACCEPTED" },
-        });
-      });
-
-      return res.json({ message: "Invite accepted. You have joined the team." });
     } else {
       // Rejected
       await prisma.notification.update({
