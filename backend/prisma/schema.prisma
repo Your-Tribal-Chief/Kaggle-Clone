@@ -1,0 +1,140 @@
+// ============================================================
+// Prisma Schema — Kaggle Clone
+// Models: User, Competition, Team, TeamMember, Notification, Submission
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── User ─────────────────────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(PARTICIPANT)
+  createdAt DateTime @default(now())
+
+  // Relations
+  hostedCompetitions Competition[]  @relation("HostedCompetitions")
+  ledTeams           Team[]         @relation("TeamLeader")
+  memberships        TeamMember[]
+  submissions        Submission[]
+  sentNotifications  Notification[] @relation("SentNotifications")
+  receivedNotifications Notification[] @relation("ReceivedNotifications")
+}
+
+enum Role {
+  PARTICIPANT
+  HOST
+}
+
+// ── Competition ───────────────────────────────────────────────
+model Competition {
+  id              String   @id @default(cuid())
+  title           String
+  description     String
+  deadline        DateTime
+  groundTruthPath String   // server-side path of uploaded ground truth CSV
+  createdAt       DateTime @default(now())
+
+  // Relations
+  host   User   @relation("HostedCompetitions", fields: [hostId], references: [id])
+  hostId String
+
+  teams       Team[]
+  submissions Submission[]
+}
+
+// ── Team ──────────────────────────────────────────────────────
+model Team {
+  id              String    @id @default(cuid())
+  name            String
+  score           Float     @default(0)
+  submissionCount Int       @default(0)
+  bestSubmissionAt DateTime? // timestamp of the submission that achieved bestScore
+  createdAt       DateTime  @default(now())
+
+  // Relations
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  competitionId String
+
+  leader   User   @relation("TeamLeader", fields: [leaderId], references: [id])
+  leaderId String
+
+  members       TeamMember[]
+  submissions   Submission[]
+  notifications Notification[]
+
+  @@unique([competitionId, name]) // Team names unique within a competition
+}
+
+// ── TeamMember ────────────────────────────────────────────────
+model TeamMember {
+  id       String   @id @default(cuid())
+  joinedAt DateTime @default(now())
+
+  team   Team   @relation(fields: [teamId], references: [id])
+  teamId String
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  @@unique([teamId, userId]) // A user can only be in one slot per team
+}
+
+// ── Notification (Team Invites) ───────────────────────────────
+model Notification {
+  id        String           @id @default(cuid())
+  type      NotificationType @default(INVITE)
+  status    InviteStatus     @default(PENDING)
+  createdAt DateTime         @default(now())
+
+  // The user sending the invite (team leader)
+  from   User   @relation("SentNotifications", fields: [fromId], references: [id])
+  fromId String
+
+  // The user being invited
+  to   User   @relation("ReceivedNotifications", fields: [toId], references: [id])
+  toId String
+
+  // The team the invite is for
+  team   Team   @relation(fields: [teamId], references: [id])
+  teamId String
+}
+
+enum NotificationType {
+  INVITE
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+// ── Submission ─────────────────────────────────────────────────
+model Submission {
+  id           String   @id @default(cuid())
+  filePath     String   // server-side path of uploaded prediction CSV
+  score        Float    // (correctCount / totalRows) * 100
+  totalRows    Int
+  correctRows  Int
+  createdAt    DateTime @default(now())
+
+  // Relations
+  team   Team   @relation(fields: [teamId], references: [id])
+  teamId String
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  competitionId String
+}

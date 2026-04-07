@@ -1,0 +1,162 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base Styles ─────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-dark-900 text-white font-sans antialiased;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-dark-800;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-dark-500 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-brand-600;
+  }
+}
+
+/* ── Component Layer ─────────────────────────────────────────── */
+@layer components {
+
+  /* Glassmorphism card */
+  .glass-card {
+    @apply bg-dark-700/60 backdrop-blur-xl border border-white/5 rounded-2xl;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* Primary gradient button */
+  .btn-primary {
+    @apply relative px-6 py-3 rounded-xl font-semibold text-sm text-white
+           bg-gradient-to-r from-brand-600 to-violet-600 
+           hover:from-brand-500 hover:to-violet-500
+           transition-all duration-200 ease-out
+           shadow-lg shadow-brand-900/40
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-dark-900
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Secondary ghost button */
+  .btn-secondary {
+    @apply px-6 py-3 rounded-xl font-semibold text-sm text-brand-300
+           border border-brand-700/50 hover:bg-brand-800/30
+           transition-all duration-200 ease-out
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-dark-900;
+  }
+
+  /* Danger button */
+  .btn-danger {
+    @apply px-6 py-3 rounded-xl font-semibold text-sm text-white
+           bg-gradient-to-r from-red-600 to-rose-600
+           hover:from-red-500 hover:to-rose-500
+           transition-all duration-200 ease-out
+           focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-dark-900;
+  }
+
+  /* Success button */
+  .btn-success {
+    @apply px-6 py-3 rounded-xl font-semibold text-sm text-white
+           bg-gradient-to-r from-emerald-600 to-teal-600
+           hover:from-emerald-500 hover:to-teal-500
+           transition-all duration-200 ease-out;
+  }
+
+  /* Form Input */
+  .form-input {
+    @apply w-full px-4 py-3 rounded-xl text-sm text-white
+           bg-dark-600/80 border border-white/10
+           placeholder-slate-500
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
+           transition-all duration-200;
+  }
+
+  /* Form Label */
+  .form-label {
+    @apply block text-sm font-medium text-slate-300 mb-1.5;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-400 via-violet-400 to-purple-400 bg-clip-text text-transparent;
+  }
+
+  /* Rank badge variations */
+  .rank-gold {
+    @apply bg-amber-400/10 text-amber-400 border border-amber-400/20;
+  }
+  .rank-silver {
+    @apply bg-slate-400/10 text-slate-300 border border-slate-400/20;
+  }
+  .rank-bronze {
+    @apply bg-orange-600/10 text-orange-400 border border-orange-600/20;
+  }
+  .rank-default {
+    @apply bg-dark-600 text-slate-400 border border-white/5;
+  }
+
+  /* Status pill */
+  .pill-active {
+    @apply px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20;
+  }
+  .pill-closed {
+    @apply px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20;
+  }
+  .pill-pending {
+    @apply px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20;
+  }
+
+  /* Notification badge */
+  .notif-badge {
+    @apply absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center font-bold;
+  }
+
+  /* Score meter */
+  .score-bar-track {
+    @apply h-1.5 w-full bg-dark-500 rounded-full overflow-hidden;
+  }
+  .score-bar-fill {
+    @apply h-full rounded-full bg-gradient-to-r from-brand-500 to-violet-500 transition-all duration-700;
+  }
+}
+
+/* ── Utility Layer ───────────────────────────────────────────── */
+@layer utilities {
+  .text-shadow-glow {
+    text-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+  }
+
+  .bg-gradient-mesh {
+    background-image: 
+      radial-gradient(circle at 30% 40%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 70% 60%, rgba(139, 92, 246, 0.10) 0%, transparent 40%);
+  }
+
+  .animate-gradient-x {
+    background-size: 200% 200%;
+    animation: gradient-x 4s ease infinite;
+  }
+}
